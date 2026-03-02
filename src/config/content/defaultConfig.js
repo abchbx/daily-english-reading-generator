@@ -204,15 +204,3 @@ export const apiConfig = {
   mockEnabled: false // 是否启用模拟数据
 };
 
-// 导出所有配置
-export {
-  difficultyLevels,
-  defaultModules,
-  defaultContentTypes,
-  defaultGenerationConfig,
-  topics,
-  styles,
-  languageConfig,
-  cacheConfig,
-  apiConfig
-};

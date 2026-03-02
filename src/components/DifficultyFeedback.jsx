@@ -2,24 +2,24 @@
 // 允许用户反馈阅读内容的难度
 
 import React, { useState } from 'react';
-import { DifficultyFeedback } from '../services/content/types';
+import { DifficultyFeedback as DifficultyFeedbackType } from '../services/content/types';
 
 const feedbackConfig = {
-  [DifficultyFeedback.TOO_EASY]: {
+  [DifficultyFeedbackType.TOO_EASY]: {
     label: '太简单',
     icon: '😊',
     description: '内容太简单，希望更有挑战性',
     color: '#10b981',
     hoverColor: '#059669'
   },
-  [DifficultyFeedback.JUST_RIGHT]: {
+  [DifficultyFeedbackType.JUST_RIGHT]: {
     label: '刚好',
     icon: '😄',
     description: '难度刚刚好，非常合适',
     color: '#3b82f6',
     hoverColor: '#2563eb'
   },
-  [DifficultyFeedback.TOO_HARD]: {
+  [DifficultyFeedbackType.TOO_HARD]: {
     label: '太难',
     icon: '😓',
     description: '内容太难，希望简单一些',
