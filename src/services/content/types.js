@@ -8,6 +8,13 @@ export const DifficultyLevel = {
   HARD: 'hard'       // 困难 - 适合高级学习者，词汇量大，句子结构复杂
 };
 
+// 难度反馈枚举
+export const DifficultyFeedback = {
+  TOO_EASY: 'too-easy',  // 太简单
+  JUST_RIGHT: 'just-right', // 刚好
+  TOO_HARD: 'too-hard'    // 太难
+};
+
 // 内容类型枚举
 export const ContentType = {
   ARTICLE: 'article',      // 文章 - 完整的段落或短文
@@ -185,6 +192,120 @@ export class QuoteContent extends Content {
   }
 }
 
+// 难度调整策略枚举
+export const AdjustmentStrategy = {
+  SIMPLE: 'simple',      // 简单模式 - 仅基于最近一次反馈
+  WEIGHTED: 'weighted'   // 高级模式 - 基于反馈历史加权统计
+};
+
+// 反馈记录类 - 用于记录用户的难度反馈
+export class FeedbackRecord {
+  constructor({
+    id,
+    contentId,          // 关联的内容 ID
+    feedback,           // 用户反馈 (DifficultyFeedback)
+    difficulty,         // 当时的难度级别
+    timestamp = new Date().toISOString(),
+    notes = ''
+  }) {
+    this.id = id;
+    this.contentId = contentId;
+    this.feedback = feedback;
+    this.difficulty = difficulty;
+    this.timestamp = timestamp;
+    this.notes = notes;
+  }
+
+  // 获取反馈的权重（越新权重越高）
+  getWeight(currentTime = new Date()) {
+    const recordTime = new Date(this.timestamp);
+    const ageInHours = (currentTime - recordTime) / (1000 * 60 * 60);
+
+    // 7天内的反馈权重为1，超过30天权重降为0.1
+    if (ageInHours <= 24 * 7) return 1.0;
+    if (ageInHours <= 24 * 30) return 0.5;
+    return 0.1;
+  }
+}
+
+// 难度状态类 - 用于管理难度状态和调整历史
+export class DifficultyState {
+  constructor({
+    currentDifficulty = DifficultyLevel.MEDIUM,
+    feedbackHistory = [],
+    adjustmentStrategy = AdjustmentStrategy.SIMPLE,
+    lastResetAt = null,
+    lastAdjustmentAt = null
+  }) {
+    this.currentDifficulty = currentDifficulty;
+    this.feedbackHistory = feedbackHistory;
+    this.adjustmentStrategy = adjustmentStrategy;
+    this.lastResetAt = lastResetAt;
+    this.lastAdjustmentAt = lastAdjustmentAt;
+  }
+
+  // 添加反馈记录
+  addFeedback(record) {
+    this.feedbackHistory.push(record);
+    // 保持历史记录最多50条
+    if (this.feedbackHistory.length > 50) {
+      this.feedbackHistory = this.feedbackHistory.slice(-50);
+    }
+  }
+
+  // 获取最近的反馈记录
+  getRecentFeedback(limit = 10) {
+    return [...this.feedbackHistory]
+      .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+      .slice(0, limit);
+  }
+
+  // 检查是否需要自动重置（超过30天无活动）
+  shouldAutoReset(currentTime = new Date()) {
+    if (this.feedbackHistory.length === 0) return false;
+
+    const lastFeedback = this.feedbackHistory[this.feedbackHistory.length - 1];
+    const daysSinceLastFeedback = (currentTime - new Date(lastFeedback.timestamp)) / (1000 * 60 * 60 * 24);
+
+    return daysSinceLastFeedback > 30;
+  }
+
+  // 重置为默认难度
+  reset() {
+    this.currentDifficulty = DifficultyLevel.MEDIUM;
+    this.lastResetAt = new Date().toISOString();
+  }
+
+  // 序列化为 JSON
+  toJSON() {
+    return {
+      currentDifficulty: this.currentDifficulty,
+      feedbackHistory: this.feedbackHistory.map(r => ({
+        id: r.id,
+        contentId: r.contentId,
+        feedback: r.feedback,
+        difficulty: r.difficulty,
+        timestamp: r.timestamp,
+        notes: r.notes
+      })),
+      adjustmentStrategy: this.adjustmentStrategy,
+      lastResetAt: this.lastResetAt,
+      lastAdjustmentAt: this.lastAdjustmentAt
+    };
+  }
+
+  // 从 JSON 反序列化
+  static fromJSON(json) {
+    return new DifficultyState({
+      currentDifficulty: json.currentDifficulty,
+      feedbackHistory: json.feedbackHistory.map(r => new FeedbackRecord(r)),
+      adjustmentStrategy: json.adjustmentStrategy,
+      lastResetAt: json.lastResetAt,
+      lastAdjustmentAt: json.lastAdjustmentAt
+    });
+  }
+}
+
 // 生成配置接口
 export class GenerationConfig {
   constructor({
@@ -205,7 +326,15 @@ export class GenerationConfig {
     includeTranslation = true,
     includeExplanation = true,
     topic = '',
-    style = 'neutral' // neutral, formal, informal, academic
+    style = 'neutral', // neutral, formal, informal, academic
+    // 难度调整相关配置
+    difficultyAdjustment = {
+      enabled: true,
+      strategy: AdjustmentStrategy.SIMPLE,
+      autoResetDays: 30,
+      minDifficulty: DifficultyLevel.EASY,
+      maxDifficulty: DifficultyLevel.HARD
+    }
   }) {
     this.difficulty = difficulty;
     this.modules = modules;
@@ -217,6 +346,7 @@ export class GenerationConfig {
     this.includeExplanation = includeExplanation;
     this.topic = topic;
     this.style = style;
+    this.difficultyAdjustment = difficultyAdjustment;
   }
 
   // 验证配置是否有效
@@ -248,6 +378,19 @@ export class GenerationConfig {
     // 验证词汇数量范围
     if (this.vocabularyCountRange.min < 0 || this.vocabularyCountRange.max <= this.vocabularyCountRange.min) {
       errors.push('无效的词汇数量范围');
+    }
+
+    // 验证难度调整配置
+    if (this.difficultyAdjustment) {
+      if (!Object.values(AdjustmentStrategy).includes(this.difficultyAdjustment.strategy)) {
+        errors.push(`无效的调整策略: ${this.difficultyAdjustment.strategy}`);
+      }
+      if (!Object.values(DifficultyLevel).includes(this.difficultyAdjustment.minDifficulty)) {
+        errors.push(`无效的最小难度: ${this.difficultyAdjustment.minDifficulty}`);
+      }
+      if (!Object.values(DifficultyLevel).includes(this.difficultyAdjustment.maxDifficulty)) {
+        errors.push(`无效的最大难度: ${this.difficultyAdjustment.maxDifficulty}`);
+      }
     }
 
     return errors;
@@ -333,6 +476,8 @@ export {
   ContentType,
   ContentModule,
   DifficultyLevel,
+  DifficultyFeedback,
+  AdjustmentStrategy,
   Content,
   VocabularyContent,
   SentenceContent,
@@ -343,5 +488,7 @@ export {
   GenerationRequest,
   GenerationResponse,
   ContentSource,
-  GenerationStats
+  GenerationStats,
+  FeedbackRecord,
+  DifficultyState
 };
