@@ -21,7 +21,7 @@ export function HistoryPage() {
 
       <StreakDisplay />
 
-      {loading && <div className="loading">加载中...</div>}
+      {isLoading && <div className="loading">加载中...</div>}
       {error && <div className="error">错误: {error}</div>}
 
       {!isLoading && !error && (
