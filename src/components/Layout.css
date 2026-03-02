@@ -8,32 +8,58 @@
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* 主题变量定义 */
+/* 主题变量定义 - 优化对比度和可访问性 */
 .app-container.light {
   --bg-primary: #f8f9fa;
   --bg-secondary: #ffffff;
   --bg-tertiary: #e9ecef;
-  --text-primary: #212529;
-  --text-secondary: #6c757d;
-  --text-muted: #adb5bd;
+  --bg-hover: #f1f3f5;
+  --text-primary: #1a1a1a;
+  --text-secondary: #495057;
+  --text-muted: #868e96;
   --border-color: #dee2e6;
+  --border-hover: #ced4da;
   --accent-primary: #007bff;
   --accent-hover: #0056b3;
+  --accent-light: #e7f1ff;
+  --accent-dark: #003d82;
+  --success-color: #28a745;
+  --success-hover: #218838;
+  --success-light: #d4edda;
+  --warning-color: #ffc107;
+  --warning-hover: #e0a800;
+  --warning-light: #fff3cd;
+  --danger-color: #dc3545;
+  --danger-hover: #c82333;
+  --danger-light: #f8d7da;
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
 }
 
 .app-container.dark {
-  --bg-primary: #1a1a1a;
-  --bg-secondary: #2d2d2d;
-  --bg-tertiary: #404040;
-  --text-primary: #f8f9fa;
-  --text-secondary: #adb5bd;
-  --text-muted: #6c757d;
+  --bg-primary: #121212;
+  --bg-secondary: #1e1e1e;
+  --bg-tertiary: #2d2d2d;
+  --bg-hover: #3d3d3d;
+  --text-primary: #ffffff;
+  --text-secondary: #b3b3b3;
+  --text-muted: #808080;
   --border-color: #495057;
+  --border-hover: #6c757d;
   --accent-primary: #4dabf7;
   --accent-hover: #339af0;
+  --accent-light: #1971c2;
+  --accent-dark: #1864ab;
+  --success-color: #28a745;
+  --success-hover: #218838;
+  --success-light: #0f5132;
+  --warning-color: #ffc107;
+  --warning-hover: #e0a800;
+  --warning-light: #856404;
+  --danger-color: #dc3545;
+  --danger-hover: #c82333;
+  --danger-light: #721c24;
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
   --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.3);
