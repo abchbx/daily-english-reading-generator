@@ -1,114 +1,85 @@
-#root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
-}
-
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
-}
-
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
-}
-
-.card {
-  padding: 2em;
-}
-
-.read-the-docs {
-  color: #888;
-}
-
-/* ==================== 难度标识组件样式 ==================== */
-
-.difficulty-badge-wrapper {
-  display: inline-flex;
+/* 页面内容样式 */
+.page-content {
+  min-height: 100%;
+  display: flex;
   align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  color: var(--text-secondary);
+  padding: 2rem 0;
 }
 
-.difficulty-badge {
-  user-select: none;
+/* 通用组件样式 */
+.card {
+  background-color: var(--bg-secondary);
+  border-radius: 8px;
+  padding: 2rem;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
+  transition: box-shadow 0.2s ease;
 }
 
-.difficulty-description {
-  user-select: none;
+.card:hover {
+  box-shadow: var(--shadow-md);
 }
 
-/* ==================== 难度反馈组件样式 ==================== */
+/* 按钮样式 */
+.btn {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  background-color: var(--accent-primary);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
 
-.difficulty-feedback {
+.btn:hover {
+  background-color: var(--accent-hover);
+}
+
+.btn:disabled {
+  background-color: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* 输入框样式 */
+.input {
   width: 100%;
-  padding: 1.5rem 0;
+  padding: 0.75rem;
+  font-size: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.difficulty-feedback-title {
-  user-select: none;
-}
-
-.difficulty-feedback-buttons {
-  width: 100%;
-}
-
-.difficulty-feedback-button {
+.input:focus {
   outline: none;
-  background: none;
-  font-family: inherit;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
 }
 
-.difficulty-feedback-button:focus-visible {
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
-}
+/* 间距工具类 */
+.mt-1 { margin-top: 0.5rem; }
+.mt-2 { margin-top: 1rem; }
+.mt-3 { margin-top: 1.5rem; }
+.mt-4 { margin-top: 2rem; }
 
-.difficulty-feedback-button:active:not(:disabled) {
-  transform: scale(0.98);
-}
+.mb-1 { margin-bottom: 0.5rem; }
+.mb-2 { margin-bottom: 1rem; }
+.mb-3 { margin-bottom: 1.5rem; }
+.mb-4 { margin-bottom: 2rem; }
 
-.difficulty-feedback-icon {
-  user-select: none;
-}
-
-.difficulty-feedback-label {
-  user-select: none;
-}
-
-.difficulty-feedback-description {
-  user-select: none;
-}
-
-.difficulty-feedback-submitted {
-  width: 100%;
-  animation: fadeIn 0.3s ease;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+/* 响应式工具类 */
+@media (max-width: 767px) {
+  .container {
+    padding: 0 1rem;
   }
 }
