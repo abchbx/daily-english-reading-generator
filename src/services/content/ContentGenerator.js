@@ -2,6 +2,7 @@
 // 提供统一的内容生成接口，协调各个组件的工作
 
 import { contentSourceManager } from './ContentSourceManager';
+import { difficultyAdjuster } from './DifficultyAdjuster';
 import { GenerationConfig, GenerationResponse, ContentModule } from './types';
 import { defaultGenerationConfig } from '../../config/content/defaultConfig';
 
@@ -11,6 +12,7 @@ class ContentGenerator {
     this.isGenerating = false;
     this.generationHistory = [];
     this.lastGeneratedAt = null;
+    this.useAdaptiveDifficulty = true;
   }
 
   /**
@@ -46,7 +48,18 @@ class ContentGenerator {
    * 生成每日英语晨读内容
    */
   async generateDailyReading(config = null) {
-    const generationConfig = config || this.config;
+    let generationConfig = config || this.config;
+
+    // 如果启用了自适应难度且没有指定难度，使用调整后的难度
+    if (this.useAdaptiveDifficulty && !config) {
+      const adaptiveDifficulty = difficultyAdjuster.getCurrentDifficulty();
+      if (adaptiveDifficulty !== generationConfig.difficulty) {
+        generationConfig = new GenerationConfig({
+          ...generationConfig,
+          difficulty: adaptiveDifficulty
+        });
+      }
+    }
 
     // 验证配置
     const configErrors = this.validateConfig(generationConfig);
@@ -339,6 +352,79 @@ class ContentGenerator {
    */
   getSupportedTopics() {
     return ['daily-life', 'work', 'education', 'technology', 'culture', 'health', 'environment', 'travel', 'business', 'entertainment'];
+  }
+
+  // ==================== 难度自适应相关方法 ====================
+
+  /**
+   * 启用/禁用自适应难度
+   */
+  setUseAdaptiveDifficulty(enabled) {
+    this.useAdaptiveDifficulty = enabled;
+    return this;
+  }
+
+  /**
+   * 记录难度反馈
+   */
+  recordDifficultyFeedback(contentId, feedback, notes = '') {
+    return difficultyAdjuster.recordFeedback(contentId, feedback, notes);
+  }
+
+  /**
+   * 获取当前难度
+   */
+  getCurrentDifficulty() {
+    return difficultyAdjuster.getCurrentDifficulty();
+  }
+
+  /**
+   * 获取难度状态
+   */
+  getDifficultyState() {
+    return difficultyAdjuster.getDifficultyState();
+  }
+
+  /**
+   * 获取反馈历史
+   */
+  getDifficultyHistory(limit = 10) {
+    return difficultyAdjuster.getFeedbackHistory(limit);
+  }
+
+  /**
+   * 重置难度状态
+   */
+  resetDifficultyState() {
+    difficultyAdjuster.resetDifficulty();
+  }
+
+  /**
+   * 设置难度调整策略
+   */
+  setDifficultyStrategy(strategy) {
+    difficultyAdjuster.setStrategy(strategy);
+  }
+
+  /**
+   * 获取难度调整策略
+   */
+  getDifficultyStrategy() {
+    return difficultyAdjuster.getStrategy();
+  }
+
+  /**
+   * 添加难度状态变更监听器
+   */
+  addDifficultyListener(callback) {
+    return difficultyAdjuster.addListener(callback);
+  }
+
+  /**
+   * 获取难度统计信息
+   */
+  getDifficultyStats() {
+    return difficultyAdjuster.getStats();
   }
 }
 
