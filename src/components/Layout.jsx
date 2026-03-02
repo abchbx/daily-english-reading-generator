@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import Navigation from './Navigation';
+import ThemeToggle from './ThemeToggle';
 import './Layout.css';
 
 function Layout({ children }) {
-  const [theme, setTheme] = useState('light');
   const [isMobile, setIsMobile] = useState(false);
 
   // 检测是否为移动端
@@ -18,33 +18,14 @@ function Layout({ children }) {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // 主题切换
-  useEffect(() => {
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme(theme === 'light' ? 'dark' : 'light');
-  };
-
   return (
-    <div className={`app-container ${theme}`}>
+    <div className="app-container">
       {/* 顶部导航栏（桌面端） */}
       {!isMobile && (
         <header className="top-header">
           <div className="header-content">
             <h1 className="app-title">每日英语晨读</h1>
-            <button
-              className="theme-toggle"
-              onClick={toggleTheme}
-              aria-label="切换主题"
-            >
-              {theme === 'light' ? '🌙' : '☀️'}
-            </button>
+            <ThemeToggle />
           </div>
         </header>
       )}
@@ -58,13 +39,7 @@ function Layout({ children }) {
           {/* 移动端顶部栏 */}
           {isMobile && (
             <div className="mobile-top-bar">
-              <button
-                className="theme-toggle mobile-theme-toggle"
-                onClick={toggleTheme}
-                aria-label="切换主题"
-              >
-                {theme === 'light' ? '🌙' : '☀️'}
-              </button>
+              <ThemeToggle />
               <h1 className="app-title mobile-title">每日英语晨读</h1>
             </div>
           )}
