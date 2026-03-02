@@ -40,3 +40,75 @@
 .read-the-docs {
   color: #888;
 }
+
+/* ==================== 难度标识组件样式 ==================== */
+
+.difficulty-badge-wrapper {
+  display: inline-flex;
+  align-items: center;
+}
+
+.difficulty-badge {
+  user-select: none;
+}
+
+.difficulty-description {
+  user-select: none;
+}
+
+/* ==================== 难度反馈组件样式 ==================== */
+
+.difficulty-feedback {
+  width: 100%;
+  padding: 1.5rem 0;
+}
+
+.difficulty-feedback-title {
+  user-select: none;
+}
+
+.difficulty-feedback-buttons {
+  width: 100%;
+}
+
+.difficulty-feedback-button {
+  outline: none;
+  background: none;
+  font-family: inherit;
+}
+
+.difficulty-feedback-button:focus-visible {
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+}
+
+.difficulty-feedback-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.difficulty-feedback-icon {
+  user-select: none;
+}
+
+.difficulty-feedback-label {
+  user-select: none;
+}
+
+.difficulty-feedback-description {
+  user-select: none;
+}
+
+.difficulty-feedback-submitted {
+  width: 100%;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
