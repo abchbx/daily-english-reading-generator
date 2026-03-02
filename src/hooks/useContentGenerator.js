@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { contentGenerator } from '../services/content/ContentGenerator';
-import { GenerationConfig } from '../services/content/types';
+import { GenerationConfig, DifficultyFeedback } from '../services/content/types';
 
 export function useContentGenerator(initialConfig = null) {
   const [isLoading, setIsLoading] = useState(false);
@@ -13,10 +13,17 @@ export function useContentGenerator(initialConfig = null) {
   const [generationStats, setGenerationStats] = useState(null);
   const [lastGeneratedAt, setLastGeneratedAt] = useState(null);
 
+  // 难度状态
+  const [difficultyState, setDifficultyState] = useState(null);
+  const [feedbackHistory, setFeedbackHistory] = useState([]);
+  const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
+
   // 用于取消未完成的请求
   const abortControllerRef = useRef(null);
+  // 用于存储难度监听器的清理函数
+  const difficultyListenerCleanupRef = useRef(null);
 
-  // 初始化配置
+  // 初始化配置和难度状态
   useEffect(() => {
     if (initialConfig) {
       const genConfig = initialConfig instanceof GenerationConfig ? initialConfig : new GenerationConfig(initialConfig);
@@ -26,6 +33,23 @@ export function useContentGenerator(initialConfig = null) {
 
     // 初始统计信息
     setGenerationStats(contentGenerator.getGenerationStats());
+
+    // 初始难度状态
+    setDifficultyState(contentGenerator.getDifficultyState());
+    setFeedbackHistory(contentGenerator.getDifficultyHistory(10));
+
+    // 添加难度状态监听器
+    difficultyListenerCleanupRef.current = contentGenerator.addDifficultyListener((state) => {
+      setDifficultyState(state);
+      setFeedbackHistory(contentGenerator.getDifficultyHistory(10));
+    });
+
+    // 清理函数
+    return () => {
+      if (difficultyListenerCleanupRef.current) {
+        difficultyListenerCleanupRef.current();
+      }
+    };
   }, [initialConfig]);
 
   // 触发内容生成
@@ -221,6 +245,75 @@ export function useContentGenerator(initialConfig = null) {
     return contentGenerator.isContentTypeAvailable(contentType);
   }, []);
 
+  // ==================== 难度反馈相关方法 ====================
+
+  // 记录难度反馈
+  const recordDifficultyFeedback = useCallback((feedback, notes = '') => {
+    if (!content || !content.content || content.content.length === 0) {
+      console.warn('没有可用的内容来记录反馈');
+      return null;
+    }
+
+    // 获取第一个内容项的 ID 作为关联
+    const contentId = content.content[0]?.id || content.id || 'unknown';
+
+    const record = contentGenerator.recordDifficultyFeedback(contentId, feedback, notes);
+    setFeedbackSubmitted(true);
+
+    // 3秒后重置提交状态
+    setTimeout(() => {
+      setFeedbackSubmitted(false);
+    }, 3000);
+
+    return record;
+  }, [content]);
+
+  // 记录"太简单"反馈
+  const recordTooEasy = useCallback((notes = '') => {
+    return recordDifficultyFeedback(DifficultyFeedback.TOO_EASY, notes);
+  }, [recordDifficultyFeedback]);
+
+  // 记录"刚好"反馈
+  const recordJustRight = useCallback((notes = '') => {
+    return recordDifficultyFeedback(DifficultyFeedback.JUST_RIGHT, notes);
+  }, [recordDifficultyFeedback]);
+
+  // 记录"太难"反馈
+  const recordTooHard = useCallback((notes = '') => {
+    return recordDifficultyFeedback(DifficultyFeedback.TOO_HARD, notes);
+  }, [recordDifficultyFeedback]);
+
+  // 获取当前难度
+  const getCurrentDifficulty = useCallback(() => {
+    return contentGenerator.getCurrentDifficulty();
+  }, []);
+
+  // 获取难度历史
+  const getDifficultyHistory = useCallback((limit = 10) => {
+    return contentGenerator.getDifficultyHistory(limit);
+  }, []);
+
+  // 重置难度状态
+  const resetDifficultyState = useCallback(() => {
+    contentGenerator.resetDifficultyState();
+    setFeedbackSubmitted(false);
+  }, []);
+
+  // 设置难度调整策略
+  const setDifficultyStrategy = useCallback((strategy) => {
+    contentGenerator.setDifficultyStrategy(strategy);
+  }, []);
+
+  // 获取难度调整策略
+  const getDifficultyStrategy = useCallback(() => {
+    return contentGenerator.getDifficultyStrategy();
+  }, []);
+
+  // 获取难度统计信息
+  const getDifficultyStats = useCallback(() => {
+    return contentGenerator.getDifficultyStats();
+  }, []);
+
   return {
     // 状态
     isLoading,
@@ -229,6 +322,11 @@ export function useContentGenerator(initialConfig = null) {
     config,
     generationStats,
     lastGeneratedAt,
+
+    // 难度状态
+    difficultyState,
+    feedbackHistory,
+    feedbackSubmitted,
 
     // 生成方法
     generate,
@@ -253,7 +351,19 @@ export function useContentGenerator(initialConfig = null) {
     getStats,
     isGenerating,
     isModuleAvailable,
-    isContentTypeAvailable
+    isContentTypeAvailable,
+
+    // 难度反馈方法
+    recordDifficultyFeedback,
+    recordTooEasy,
+    recordJustRight,
+    recordTooHard,
+    getCurrentDifficulty,
+    getDifficultyHistory,
+    resetDifficultyState,
+    setDifficultyStrategy,
+    getDifficultyStrategy,
+    getDifficultyStats
   };
 }
 
