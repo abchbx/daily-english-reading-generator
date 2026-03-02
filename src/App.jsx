@@ -3,10 +3,8 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
 import TodayReading from './pages/TodayReading';
 import { HistoryPage } from './pages/HistoryPage';
+import SettingsPage from './pages/SettingsPage';
 import './App.css';
-
-// 临时页面组件
-const SettingsPage = () => <div className="page-content">设置页面</div>;
 
 function App() {
   return (
