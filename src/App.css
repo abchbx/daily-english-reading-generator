@@ -1,4 +1,4 @@
-/* 页面内容样式 */
+/* 页面内容样式 - 增强页面过渡动画 */
 .page-content {
   min-height: 100%;
   display: flex;
@@ -7,6 +7,48 @@
   font-size: 1.25rem;
   color: var(--text-secondary);
   padding: 2rem 0;
+  animation: pageFadeIn 0.5s ease-out;
+}
+
+@keyframes pageFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: pageSlideIn 0.3s ease-out;
+}
+
+@keyframes pageSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.page-exit {
+  animation: pageSlideOut 0.3s ease-in;
+}
+
+@keyframes pageSlideOut {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
 }
 
 /* 今日晨读页面样式 */
@@ -153,61 +195,145 @@
   color: var(--text-primary);
 }
 
-/* 通用组件样式 */
+/* 通用组件样式 - 增强微交互 */
 .card {
   background-color: var(--bg-secondary);
-  border-radius: 8px;
+  border-radius: var(--border-radius-lg);
   padding: 2rem;
   box-shadow: var(--shadow-sm);
   border: 1px solid var(--border-color);
-  transition: box-shadow 0.2s ease;
+  transition: all var(--transition-normal);
+  transform: translateY(0);
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, var(--accent-light), transparent);
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+  z-index: 0;
 }
 
 .card:hover {
   box-shadow: var(--shadow-md);
+  border-color: var(--border-hover);
+  transform: translateY(-4px);
 }
 
-/* 按钮样式 */
+.card:hover::before {
+  opacity: 0.05;
+}
+
+.card:active {
+  transform: translateY(-2px);
+  transition: all var(--transition-fast);
+}
+
+/* 按钮样式 - 增强微交互 */
 .btn {
   display: inline-block;
   padding: 0.75rem 1.5rem;
   background-color: var(--accent-primary);
   color: white;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--border-radius-md);
   font-size: 1rem;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: all var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transform: translateY(0);
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent);
+  opacity: 0;
+  transition: opacity var(--transition-normal);
 }
 
 .btn:hover {
   background-color: var(--accent-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn:hover::before {
+  opacity: 1;
+}
+
+.btn:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-fast);
+}
+
+.btn:focus {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--accent-light);
 }
 
 .btn:disabled {
   background-color: var(--text-muted);
   cursor: not-allowed;
   opacity: 0.6;
+  transform: none;
+  box-shadow: none;
 }
 
-/* 输入框样式 */
+.btn:disabled:hover {
+  background-color: var(--text-muted);
+  transform: none;
+  box-shadow: none;
+}
+
+/* 输入框样式 - 增强微交互 */
 .input {
   width: 100%;
   padding: 0.75rem;
   font-size: 1rem;
   border: 1px solid var(--border-color);
-  border-radius: 6px;
+  border-radius: var(--border-radius-md);
   background-color: var(--bg-secondary);
   color: var(--text-primary);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: all var(--transition-normal);
+  position: relative;
+}
+
+.input:hover {
+  border-color: var(--border-hover);
 }
 
 .input:focus {
   outline: none;
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+  box-shadow: 0 0 0 3px var(--accent-light);
+  transform: translateY(-1px);
+}
+
+.input::placeholder {
+  color: var(--text-muted);
+  transition: opacity var(--transition-normal);
+}
+
+.input:focus::placeholder {
+  opacity: 0.7;
 }
 
 /* 响应式组件样式优化 */
