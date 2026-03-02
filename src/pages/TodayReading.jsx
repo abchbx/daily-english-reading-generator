@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect } from 'react';
 import { useContentGenerator } from '../hooks/useContentGenerator';
 import ContentRenderer from '../components/content/ContentRenderer';
 import DifficultyBadge from '../components/DifficultyBadge';

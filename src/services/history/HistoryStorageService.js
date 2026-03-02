@@ -146,7 +146,7 @@ class HistoryStorageService {
   }
 
   // 处理存储错误
-  _handleStorageError(error) {
+  _handleStorageError() {
     if (this._retryCount < StorageConfig.MAX_RETRY_ATTEMPTS) {
       this._retryCount++;
       console.warn(`Retrying save attempt ${this._retryCount}...`);
@@ -493,9 +493,6 @@ class HistoryStorageService {
       return { deletedRecords: 0, deletedSessions: 0 };
     }
 
-    const now = new Date();
-    const maxAgeInDays = HistoryConfig.MAX_RECORDS / 365; // 简化计算
-
     let deletedRecords = 0;
     let deletedSessions = 0;
 
@@ -568,7 +565,7 @@ class HistoryStorageService {
         if (isNaN(timestamp.getTime())) {
           invalidRecords.push(index);
         }
-      } catch (error) {
+      } catch {
         invalidRecords.push(index);
       }
     });
@@ -601,7 +598,7 @@ class HistoryStorageService {
         if (!session.id || !session.startTime) {
           invalidSessions.push(index);
         }
-      } catch (error) {
+      } catch {
         invalidSessions.push(index);
       }
     });

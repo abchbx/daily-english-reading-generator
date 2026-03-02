@@ -14,7 +14,6 @@ class DataExportService {
 
   // 导出数据为 Markdown 格式
   static exportMarkdown() {
-    const settings = JSON.parse(localStorage.getItem('appSettings') || '{"contentModules":{"vocabulary":true,"grammar":true,"translation":true,"exercises":true},"difficulty":"medium","theme":"auto"}}');
     const readingData = JSON.parse(localStorage.getItem('reading-history-service-v1') || '{"version":"1.0","records":[],"sessions":[],"stats":{"totalReadingDays":0,"totalReadingTime":0,"averageReadingTime":0,"currentStreak":0,"longestStreak":0,"contentCompleted":0,"difficultyDistribution":{"easy":0,"medium":0,"hard":0},"feedbackDistribution":{"tooEasy":0,"justRight":0,"tooHard":0},"weeklyActivity":{},"monthlyActivity":{}}}');
 
     let markdown = '# 每日英语晨读记录\n\n';

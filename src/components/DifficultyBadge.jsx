@@ -31,12 +31,6 @@ const difficultyConfig = {
 export function DifficultyBadge({ difficulty, showDescription = false, size = 'medium' }) {
   const config = difficultyConfig[difficulty] || difficultyConfig[DifficultyLevel.MEDIUM];
 
-  const sizeClasses = {
-    small: 'text-xs px-2 py-0.5',
-    medium: 'text-sm px-3 py-1',
-    large: 'text-base px-4 py-2'
-  };
-
   return (
     <div className="difficulty-badge-wrapper">
       <span

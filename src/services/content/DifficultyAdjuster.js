@@ -155,7 +155,6 @@ class DifficultyAdjuster {
     const currentTime = new Date();
     let tooEasyWeight = 0;
     let tooHardWeight = 0;
-    let justRightWeight = 0;
     let totalWeight = 0;
 
     recentFeedback.forEach(record => {
@@ -170,7 +169,7 @@ class DifficultyAdjuster {
           tooHardWeight += weight;
           break;
         case DifficultyFeedback.JUST_RIGHT:
-          justRightWeight += weight;
+          // 我们不计算 'just right' 反馈的权重，因为我们只关心是否需要调整难度
           break;
       }
     });
@@ -183,7 +182,6 @@ class DifficultyAdjuster {
     // 决策：哪类反馈占主导？
     const tooEasyRatio = tooEasyWeight / totalWeight;
     const tooHardRatio = tooHardWeight / totalWeight;
-    const justRightRatio = justRightWeight / totalWeight;
 
     let newDifficulty = this.state.currentDifficulty;
 

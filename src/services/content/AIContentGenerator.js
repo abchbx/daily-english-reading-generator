@@ -277,7 +277,7 @@ class AIContentGenerator {
    * 获取模拟响应
    * 用于开发和测试阶段
    */
-  async getMockResponse(prompt) {
+  async getMockResponse() {
     // 模拟网络延迟
     await new Promise(resolve => setTimeout(resolve, 1000));
 

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import ReadingHistoryItem from './ReadingHistoryItem';
 import { useReadingHistory } from '../../hooks/useReadingHistory';
 
-const ReadingHistoryList = ({ history, onReadingClick }) => {
+const ReadingHistoryList = ({ onReadingClick }) => {
   const { readingHistory, isLoading, error, loadMoreRecords } = useReadingHistory();
   const [displayedRecords, setDisplayedRecords] = useState([]);
   const [hasMore, setHasMore] = useState(true);

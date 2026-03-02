@@ -333,12 +333,13 @@ class ContentSourceManager {
         case 'fallback':
           return { available: true, message: '备用内容可用' };
 
-        case 'api':
+        case 'api': {
           const response = await fetch(source.url, { method: 'HEAD' });
           return {
             available: response.ok,
             message: response.ok ? 'API 来源可用' : 'API 来源不可用'
           };
+        }
 
         case 'local':
           return { available: true, message: '本地来源可用' };
@@ -372,7 +373,7 @@ class ContentSourceManager {
   /**
    * 检查内容来源是否支持特定配置
    */
-  supportsConfig(sourceId, config) {
+  supportsConfig(sourceId) {
     const source = this.sources.get(sourceId);
     if (!source) {
       return false;
@@ -405,12 +406,8 @@ class ContentSourceManager {
    * 清理和重置
    */
   clear() {
-    const defaultSource = this.getDefaultSource();
-    const fallbackSource = this.getFallbackSource();
-
     this.sources.clear();
     this.initializeDefaultSources();
-
     console.log('内容来源管理器已重置');
   }
 }

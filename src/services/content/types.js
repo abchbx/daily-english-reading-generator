@@ -701,8 +701,6 @@ export class StreakCalculator {
       dateMap.set(date, [...dateMap.get(date), record]);
     });
 
-    // 转换为排好序的日期数组
-    const sortedDates = Array.from(dateMap.keys()).sort();
     const today = new Date().toISOString().split('T')[0];
 
     let streak = 0;
