@@ -1,16 +1,178 @@
-# React + Vite
+# 每日英语晨读生成器
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+让每天的英语晨读变得简单、高效、系统化——不用再花时间找材料，不用纠结难度是否合适，打开就有量身定制的内容。
 
-Currently, two official plugins are available:
+## 功能介绍
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+### 核心功能
 
-## React Compiler
+- 📚 **智能内容生成**: 基于AI生成适合不同难度级别的英语阅读材料
+- 📊 **难度自适应**: 支持简单/中等/困难三档难度，根据您的学习进度自动调整
+- 📖 **历史记录追踪**: 记录您的阅读历史，跟踪学习进度和词汇量增长
+- 🎨 **美观界面**: 简洁现代的UI设计，支持浅色/深色主题切换
+- 💾 **本地存储**: 所有数据安全存储在浏览器本地，无需登录
+- 📱 **响应式设计**: 完美适配桌面端和移动端
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### 适用人群
 
-## Expanding the ESLint configuration
+- 英语学习者（初级到中级水平）
+- 需要每天进行英语晨读的用户
+- 希望系统化提升英语阅读能力的学习者
+- 忙碌的职场人士，想要高效利用碎片化时间学习
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 使用步骤
+
+### 1. 启动应用
+
+打开应用后，您会看到简洁的主界面：
+- 顶部显示当前日期和学习进度
+- 中间是阅读内容区域
+- 底部是功能控制面板
+
+### 2. 开始阅读
+
+1. 在主界面点击"生成新内容"按钮
+2. 系统会根据您选择的难度生成对应的阅读材料
+3. 阅读内容包含：
+   - 文章标题和作者信息
+   - 完整的英文文章
+   - 重点词汇高亮
+   - 中文翻译（可选）
+
+### 3. 标记完成
+
+阅读完成后：
+1. 点击"标记为已读"按钮
+2. 系统会记录您的阅读进度
+3. 您可以在"阅读历史"页面查看详细记录
+
+### 4. 调整难度
+
+1. 点击右上角的设置图标
+2. 在设置面板中选择难度级别
+3. 下次生成内容时会应用新的难度设置
+
+## 示例内容
+
+### 难度级别示例
+
+#### 简单级（适合初学者）
+- 词汇量：1000-2000词
+- 句子结构：简单句为主
+- 话题：日常生活、基础词汇
+
+**示例标题：** The Cat and the Mouse
+
+**内容片段：**
+A cat lives in a house. A mouse also lives there. The cat wants to catch the mouse...
+
+#### 中等级（适合中级学习者）
+- 词汇量：2000-4000词
+- 句子结构：复合句和复杂句
+- 话题：文化、科技、生活方式
+
+**示例标题：** The Importance of Reading
+
+**内容片段：**
+Reading is one of the most important skills we can develop. It opens doors to new worlds, expands our knowledge...
+
+#### 困难级（适合高级学习者）
+- 词汇量：4000词以上
+- 句子结构：复杂句式和修辞手法
+- 话题：哲学、科学、文学
+
+**示例标题：** The Meaning of Life
+
+**内容片段：**
+Throughout history, philosophers have debated the question of life's meaning. Some argue that meaning is found in happiness...
+
+## 技术文档
+
+### 项目架构
+
+这是一个前端单页应用（SPA），采用以下技术栈：
+
+- **框架**: React 19
+- **构建工具**: Vite
+- **路由**: React Router DOM 7
+- **样式**: CSS Modules + 自定义主题系统
+- **存储**: Browser localStorage
+- **包管理**: npm
+
+### 项目结构
+
+```
+daily-english-reading-generator/
+├── src/
+│   ├── components/          # 可复用组件
+│   ├── context/             # React上下文
+│   ├── hooks/               # 自定义Hooks
+│   ├── pages/               # 页面组件
+│   ├── services/            # 业务逻辑
+│   ├── styles/              # 全局样式和主题
+│   └── utils/               # 工具函数
+├── public/                  # 静态资源
+├── dist/                    # 构建产物
+├── index.html               # 入口文件
+├── package.json             # 项目配置
+└── vite.config.js           # Vite配置
+```
+
+### 部署说明
+
+#### 生产构建
+
+```bash
+# 安装依赖
+npm install
+
+# 生产构建
+npm run build
+
+# 预览生产版本
+npm run preview
+```
+
+#### 开发模式
+
+```bash
+# 启动开发服务器
+npm run dev
+```
+
+## 发布公告
+
+### v1.0 发布说明
+
+🎉 **每日英语晨读生成器 v1.0 正式发布！**
+
+经过几个月的开发和测试，我们很高兴地宣布每日英语晨读生成器 v1.0 版本正式发布！
+
+### 主要特性
+
+✅ **完整的阅读体验**: 从内容生成到历史记录的完整流程
+✅ **智能难度适应**: 根据您的学习进度自动调整难度
+✅ **美观现代界面**: 支持浅色/深色主题，响应式设计
+✅ **本地数据存储**: 所有数据安全存储在浏览器本地
+✅ **优化的性能**: 快速加载，流畅的用户体验
+
+### 使用方法
+
+1. 访问应用
+2. 选择适合您的难度级别
+3. 点击"生成新内容"开始阅读
+4. 阅读完成后标记为已读
+5. 在"阅读历史"页面查看进度
+
+### 反馈与支持
+
+如果您在使用过程中遇到任何问题或有改进建议，请通过以下方式联系我们：
+
+- 提交 GitHub Issue
+- 发送邮件至 support@example.com
+- 关注我们的社交媒体账号
+
+---
+
+**让每天的英语晨读变得简单！** 📚✨
+
