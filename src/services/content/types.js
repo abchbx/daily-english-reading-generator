@@ -902,24 +902,3 @@ export class ProgressStats {
   }
 }
 
-// 导出所有类型
-export {
-  ContentType,
-  ContentModule,
-  DifficultyLevel,
-  DifficultyFeedback,
-  AdjustmentStrategy,
-  Content,
-  VocabularyContent,
-  SentenceContent,
-  ArticleContent,
-  DialogueContent,
-  QuoteContent,
-  GenerationConfig,
-  GenerationRequest,
-  GenerationResponse,
-  ContentSource,
-  GenerationStats,
-  FeedbackRecord,
-  DifficultyState
-};
