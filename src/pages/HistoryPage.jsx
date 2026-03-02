@@ -1,10 +1,10 @@
 import React from 'react';
 import { useReadingHistory } from '../hooks/useReadingHistory';
-import { StreakDisplay } from '../components/history/StreakDisplay';
-import { ReadingHistoryList } from '../components/history/ReadingHistoryList';
+import StreakDisplay from '../components/history/StreakDisplay';
+import ReadingHistoryList from '../components/history/ReadingHistoryList';
 
 export function HistoryPage() {
-  const { history, loading, error, getReadingDetail } = useReadingHistory();
+  const { readings, isLoading, error, getReadingDetail } = useReadingHistory();
 
   const handleReadingClick = (readingId) => {
     const detail = getReadingDetail(readingId);
@@ -24,14 +24,14 @@ export function HistoryPage() {
       {loading && <div className="loading">加载中...</div>}
       {error && <div className="error">错误: {error}</div>}
 
-      {!loading && !error && (
+      {!isLoading && !error && (
         <ReadingHistoryList
-          history={history}
+          history={readings}
           onReadingClick={handleReadingClick}
         />
       )}
 
-      {!loading && !error && history.length === 0 && (
+      {!isLoading && !error && readings.length === 0 && (
         <div className="empty-state">
           <p>还没有阅读历史记录</p>
           <p>开始你的第一次英语晨读吧！</p>

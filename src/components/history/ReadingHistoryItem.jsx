@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import DifficultyBadge from '../DifficultyBadge';
 import { useReadingHistory } from '../../hooks/useReadingHistory';
 
-const ReadingHistoryItem = ({ record }) => {
+const ReadingHistoryItem = ({ record, onClick }) => {
   const { deleteReadingRecord } = useReadingHistory();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -26,7 +26,7 @@ const ReadingHistoryItem = ({ record }) => {
   };
 
   return (
-    <div className="history-item">
+    <div className="history-item" onClick={onClick}>
       <div className="history-item-header">
         <div className="history-item-date">
           <div className="date-icon">📅</div>

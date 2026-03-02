@@ -190,6 +190,11 @@ export function useReadingHistory() {
     return historyStorageService.exportData();
   }, []);
 
+  // 获取阅读详情
+  const getReadingDetail = useCallback((id) => {
+    return readings.find(reading => reading.id === id);
+  }, [readings]);
+
   // 导入数据
   const importData = useCallback(async (jsonData) => {
     try {
@@ -243,7 +248,8 @@ export function useReadingHistory() {
     hasReadings,
     getReadingCount,
     exportData,
-    importData
+    importData,
+    getReadingDetail
   };
 }
 
