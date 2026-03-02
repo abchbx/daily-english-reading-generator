@@ -434,6 +434,42 @@ class HistoryStorageService {
     return JSON.stringify(this._data, null, 2);
   }
 
+  // 导出数据为 Markdown
+  exportMarkdown() {
+    let markdown = '# 每日英语晨读记录\n\n';
+    markdown += `**导出时间:** ${new Date().toLocaleString()}\n`;
+    markdown += `**总阅读天数:** ${this._data.stats.totalReadingDays}\n`;
+    markdown += `**当前连续打卡:** ${this._data.stats.currentStreak} 天\n`;
+    markdown += `**最长连续打卡:** ${this._data.stats.longestStreak} 天\n\n`;
+
+    if (this._data.records.length > 0) {
+      markdown += '## 阅读记录\n\n';
+
+      this._data.records.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).forEach((record, index) => {
+        const date = new Date(record.timestamp).toLocaleDateString('zh-CN');
+        const difficultyMap = { easy: '简单', medium: '中等', hard: '困难' };
+        const feedbackMap = { 'too-easy': '太简单', 'just-right': '刚好', 'too-hard': '太难' };
+
+        markdown += `### ${index + 1}. ${date}\n\n`;
+        markdown += `**难度:** ${difficultyMap[record.difficulty] || '未知'}\n`;
+        if (record.feedback) {
+          markdown += `**反馈:** ${feedbackMap[record.feedback] || '未反馈'}\n`;
+        }
+        if (record.notes) {
+          markdown += `**备注:** ${record.notes}\n`;
+        }
+        if (record.duration > 0) {
+          markdown += `**阅读时长:** ${Math.floor(record.duration / 60)} 分钟\n`;
+        }
+        markdown += '\n';
+      });
+    } else {
+      markdown += '## 阅读记录\n\n暂无阅读记录。';
+    }
+
+    return markdown;
+  }
+
   // 导入数据
   importData(jsonData) {
     try {
@@ -501,7 +537,35 @@ class HistoryStorageService {
 
     this._data.records.forEach((record, index) => {
       try {
-        if (!record.id || !record.timestamp) {
+        // 检查必需字段
+        if (!record.id || !record.timestamp || !record.contentType) {
+          invalidRecords.push(index);
+          return;
+        }
+
+        // 检查难度值是否有效
+        const validDifficulties = ['easy', 'medium', 'hard'];
+        if (!validDifficulties.includes(record.difficulty)) {
+          invalidRecords.push(index);
+          return;
+        }
+
+        // 检查反馈值是否有效
+        const validFeedbacks = ['too-easy', 'just-right', 'too-hard', null];
+        if (!validFeedbacks.includes(record.feedback)) {
+          invalidRecords.push(index);
+          return;
+        }
+
+        // 检查持续时间是否为正数
+        if (record.duration < 0) {
+          invalidRecords.push(index);
+          return;
+        }
+
+        // 检查时间戳格式是否有效
+        const timestamp = new Date(record.timestamp);
+        if (isNaN(timestamp.getTime())) {
           invalidRecords.push(index);
         }
       } catch (error) {
@@ -516,8 +580,8 @@ class HistoryStorageService {
   fixInvalidRecords() {
     const invalidIndices = this.validateRecords();
 
-    invalidIndices.forEach(index => {
-      this._data.records.splice(index, 1);
+    invalidIndices.forEach((index, offset) => {
+      this._data.records.splice(index - offset, 1);
     });
 
     if (invalidIndices.length > 0) {
@@ -526,6 +590,77 @@ class HistoryStorageService {
     }
 
     return invalidIndices.length;
+  }
+
+  // 验证会话数据完整性
+  validateSessions() {
+    const invalidSessions = [];
+
+    this._data.sessions.forEach((session, index) => {
+      try {
+        if (!session.id || !session.startTime) {
+          invalidSessions.push(index);
+        }
+      } catch (error) {
+        invalidSessions.push(index);
+      }
+    });
+
+    return invalidSessions;
+  }
+
+  // 修复无效会话
+  fixInvalidSessions() {
+    const invalidIndices = this.validateSessions();
+
+    invalidIndices.forEach((index, offset) => {
+      this._data.sessions.splice(index - offset, 1);
+    });
+
+    if (invalidIndices.length > 0) {
+      this._markDirty();
+      this._updateStats();
+    }
+
+    return invalidIndices.length;
+  }
+
+  // 验证整个数据结构
+  validateData() {
+    const errors = [];
+
+    // 验证记录
+    const invalidRecords = this.validateRecords();
+    if (invalidRecords.length > 0) {
+      errors.push(`发现 ${invalidRecords.length} 条无效记录`);
+    }
+
+    // 验证会话
+    const invalidSessions = this.validateSessions();
+    if (invalidSessions.length > 0) {
+      errors.push(`发现 ${invalidSessions.length} 条无效会话`);
+    }
+
+    // 验证统计数据
+    if (!this._data.stats || typeof this._data.stats.totalReadingDays !== 'number') {
+      errors.push('统计数据格式无效');
+    }
+
+    return errors;
+  }
+
+  // 修复所有无效数据
+  fixAllInvalidData() {
+    const recordCount = this.fixInvalidRecords();
+    const sessionCount = this.fixInvalidSessions();
+
+    // 验证并修复统计数据
+    if (!this._data.stats) {
+      this._data.stats = this._createDefaultData().stats;
+      this._markDirty();
+    }
+
+    return { recordCount, sessionCount };
   }
 
   // ==================== 调试方法 ====================

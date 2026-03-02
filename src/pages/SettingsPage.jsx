@@ -70,12 +70,11 @@ const SettingsPage = () => {
     }));
   };
 
-  // Export data function
+  // Export data function (JSON format)
   const exportData = () => {
     const allData = {
       settings: settings,
-      readingHistory: JSON.parse(localStorage.getItem('readingHistory') || '[]'),
-      userProgress: JSON.parse(localStorage.getItem('userProgress') || '{}')
+      readingHistory: JSON.parse(localStorage.getItem('reading-history-service-v1') || '{"version":"1.0","records":[],"sessions":[],"stats":{"totalReadingDays":0,"totalReadingTime":0,"averageReadingTime":0,"currentStreak":0,"longestStreak":0,"contentCompleted":0,"difficultyDistribution":{"easy":0,"medium":0,"hard":0},"feedbackDistribution":{"tooEasy":0,"justRight":0,"tooHard":0},"weeklyActivity":{},"monthlyActivity":{}}}')
     };
     const dataStr = JSON.stringify(allData, null, 2);
     const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
@@ -87,11 +86,55 @@ const SettingsPage = () => {
     linkElement.click();
   };
 
+  // Export data function (Markdown format)
+  const exportMarkdown = () => {
+    const readingData = JSON.parse(localStorage.getItem('reading-history-service-v1') || '{"version":"1.0","records":[],"sessions":[],"stats":{"totalReadingDays":0,"totalReadingTime":0,"averageReadingTime":0,"currentStreak":0,"longestStreak":0,"contentCompleted":0,"difficultyDistribution":{"easy":0,"medium":0,"hard":0},"feedbackDistribution":{"tooEasy":0,"justRight":0,"tooHard":0},"weeklyActivity":{},"monthlyActivity":{}}}');
+
+    let markdown = '# 每日英语晨读记录\n\n';
+    markdown += `**导出时间:** ${new Date().toLocaleString()}\n`;
+    markdown += `**总阅读天数:** ${readingData.stats.totalReadingDays}\n`;
+    markdown += `**当前连续打卡:** ${readingData.stats.currentStreak} 天\n`;
+    markdown += `**最长连续打卡:** ${readingData.stats.longestStreak} 天\n\n`;
+
+    if (readingData.records.length > 0) {
+      markdown += '## 阅读记录\n\n';
+
+      readingData.records.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).forEach((record, index) => {
+        const date = new Date(record.timestamp).toLocaleDateString('zh-CN');
+        const difficultyMap = { easy: '简单', medium: '中等', hard: '困难' };
+        const feedbackMap = { tooEasy: '太简单', justRight: '刚好', tooHard: '太难' };
+
+        markdown += `### ${index + 1}. ${date}\n\n`;
+        markdown += `**难度:** ${difficultyMap[record.difficulty] || '未知'}\n`;
+        if (record.feedback) {
+          markdown += `**反馈:** ${feedbackMap[record.feedback] || '未反馈'}\n`;
+        }
+        if (record.notes) {
+          markdown += `**备注:** ${record.notes}\n`;
+        }
+        if (record.duration > 0) {
+          markdown += `**阅读时长:** ${Math.floor(record.duration / 60)} 分钟\n`;
+        }
+        markdown += '\n';
+      });
+    } else {
+      markdown += '## 阅读记录\n\n暂无阅读记录。';
+    }
+
+    const dataUri = 'data:text/markdown;charset=utf-8,' + encodeURIComponent(markdown);
+    const exportFileDefaultName = 'daily-english-reading-records.md';
+
+    const linkElement = document.createElement('a');
+    linkElement.setAttribute('href', dataUri);
+    linkElement.setAttribute('download', exportFileDefaultName);
+    linkElement.click();
+  };
+
   // Clear data function
   const clearData = () => {
     if (confirm('确定要清空所有数据吗？此操作不可恢复。')) {
-      localStorage.removeItem('readingHistory');
-      localStorage.removeItem('userProgress');
+      localStorage.removeItem('reading-history-service-v1');
+      localStorage.removeItem('appSettings');
       alert('数据已清空');
     }
   };
@@ -177,7 +220,10 @@ const SettingsPage = () => {
         <div className="settings-form">
           <div className="form-group">
             <button type="button" className="btn-primary" onClick={exportData}>
-              导出数据
+              导出 JSON
+            </button>
+            <button type="button" className="btn-primary" onClick={exportMarkdown}>
+              导出 Markdown
             </button>
             <button type="button" className="btn-danger" onClick={clearData}>
               清空数据
