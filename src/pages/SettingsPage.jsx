@@ -233,6 +233,32 @@ const SettingsPage = () => {
       </div>
 
       <div className="settings-section">
+        <h2>反馈与支持</h2>
+        <div className="settings-form">
+          <div className="form-group">
+            <label>反馈渠道</label>
+            <p>如果您在使用过程中遇到问题或有任何建议，欢迎通过以下方式反馈：</p>
+            <div className="feedback-channels">
+              <a
+                href="https://github.com/yourusername/daily-english-reading-generator/issues"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary"
+              >
+                提交反馈 (GitHub Issues)
+              </a>
+              <p style={{ marginTop: '1rem', fontSize: '0.9rem', color: '#666' }}>
+                反馈时请选择合适的问题模板：
+                <br />• Bug 报告 - 报告应用程序的错误
+                <br />• 功能建议 - 提出新功能或改进建议
+                <br />• 使用帮助 - 寻求使用方法的帮助
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="settings-section">
         <div className="settings-form">
           <div className="form-group">
             <button type="button" className="btn-primary" onClick={saveSettings}>
