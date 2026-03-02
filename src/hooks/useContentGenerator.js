@@ -4,6 +4,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { contentGenerator } from '../services/content/ContentGenerator';
 import { GenerationConfig, DifficultyFeedback } from '../services/content/types';
+import historyStorageService from '../services/history/HistoryStorageService';
+import { ReadingRecord } from '../services/content/types';
 
 export function useContentGenerator(initialConfig = null) {
   const [isLoading, setIsLoading] = useState(false);
@@ -94,6 +96,26 @@ export function useContentGenerator(initialConfig = null) {
         if (generateConfig) {
           const genConfig = generateConfig instanceof GenerationConfig ? generateConfig : new GenerationConfig(generateConfig);
           setConfig(genConfig);
+        }
+
+        // 自动保存到阅读历史
+        try {
+          const readingRecord = new ReadingRecord({
+            id: result.id || `reading_${Date.now()}`,
+            contentId: result.id,
+            contentType: result.content?.[0]?.type || 'mixed',
+            difficulty: config.difficulty,
+            duration: 0, // 默认时长为0，用户可后续更新
+            feedback: null,
+            completed: false,
+            notes: '',
+            timestamp: new Date().toISOString(),
+            tags: []
+          });
+
+          historyStorageService.saveReading(readingRecord);
+        } catch (error) {
+          console.error('Failed to save reading history:', error);
         }
       }
     } catch (err) {
@@ -259,6 +281,29 @@ export function useContentGenerator(initialConfig = null) {
 
     const record = contentGenerator.recordDifficultyFeedback(contentId, feedback, notes);
     setFeedbackSubmitted(true);
+
+    // 更新对应的历史记录
+    try {
+      // 查找关联的阅读记录
+      const readingRecords = historyStorageService.getReadingByDate(new Date());
+
+      if (readingRecords.length > 0) {
+        // 找到最新的记录并更新
+        const latestRecord = [...readingRecords].sort((a, b) =>
+          new Date(b.timestamp) - new Date(a.timestamp)
+        )[0];
+
+        const updatedRecord = new ReadingRecord({
+          ...latestRecord.toJSON(),
+          feedback,
+          notes
+        });
+
+        historyStorageService.saveReading(updatedRecord);
+      }
+    } catch (error) {
+      console.error('Failed to update reading history with feedback:', error);
+    }
 
     // 3秒后重置提交状态
     setTimeout(() => {
