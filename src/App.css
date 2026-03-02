@@ -213,7 +213,7 @@
 /* 响应式组件样式优化 */
 @media (max-width: 767px) {
   .card {
-    padding: 1.5rem;
+    padding: 1.25rem;
   }
 
   .btn {
@@ -227,13 +227,25 @@
   }
 
   .settings-form {
-    padding: 1.5rem;
+    padding: 1.25rem;
+  }
+
+  /* 优化移动端布局性能 */
+  .page-content {
+    padding: 0.75rem 0;
+    font-size: 1rem;
+  }
+
+  .today-reading-page,
+  .history-page,
+  .settings-page {
+    padding: 0.75rem 0;
   }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
   .card {
-    padding: 1.75rem;
+    padding: 1.5rem;
   }
 
   .btn {
@@ -247,7 +259,7 @@
   }
 
   .settings-form {
-    padding: 1.75rem;
+    padding: 1.5rem;
   }
 }
 

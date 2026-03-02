@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useContentGenerator } from '../hooks/useContentGenerator';
 import ContentRenderer from '../components/content/ContentRenderer';
 import DifficultyBadge from '../components/DifficultyBadge';
@@ -17,9 +17,19 @@ const TodayReading = () => {
     feedbackSubmitted
   } = useContentGenerator();
 
-  // 页面加载时自动生成今日内容
+  // 页面加载时自动生成今日内容（优化版）
   useEffect(() => {
-    generateQuick();
+    // 使用 requestIdleCallback 避免阻塞主线程
+    const handleLoad = () => {
+      const timeoutId = setTimeout(() => {
+        generateQuick();
+      }, 100); // 延迟一点时间让页面先渲染
+
+      return () => clearTimeout(timeoutId);
+    };
+
+    const idleCallbackId = requestIdleCallback(handleLoad);
+    return () => cancelIdleCallback(idleCallbackId);
   }, [generateQuick]);
 
   return (

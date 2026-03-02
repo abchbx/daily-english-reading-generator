@@ -1,21 +1,37 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Navigation from './Navigation';
 import ThemeToggle from './ThemeToggle';
 import './Layout.css';
 
 function Layout({ children }) {
   const [isMobile, setIsMobile] = useState(false);
+  const resizeTimerRef = useRef(null);
 
-  // 检测是否为移动端
+  // 检测是否为移动端（优化版）
   useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
     };
 
+    // 初始化检测
     checkMobile();
-    window.addEventListener('resize', checkMobile);
 
-    return () => window.removeEventListener('resize', checkMobile);
+    // 优化 resize 事件处理，使用防抖
+    const handleResize = () => {
+      if (resizeTimerRef.current) {
+        clearTimeout(resizeTimerRef.current);
+      }
+      resizeTimerRef.current = setTimeout(checkMobile, 150);
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      if (resizeTimerRef.current) {
+        clearTimeout(resizeTimerRef.current);
+      }
+    };
   }, []);
 
   return (

@@ -95,6 +95,7 @@
   flex: 1;
   padding: 2rem;
   background-color: var(--bg-primary);
+  min-height: calc(100vh - 120px); /* 确保内容区域占满剩余高度 */
 }
 
 /* 移动端顶部栏 */
