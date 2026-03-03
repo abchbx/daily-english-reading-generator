@@ -16,7 +16,10 @@ const SettingsPage = () => {
   useEffect(() => {
     const savedSettings = localStorage.getItem('appSettings');
     if (savedSettings) {
-      setSettings(JSON.parse(savedSettings));
+      const parsedSettings = JSON.parse(savedSettings);
+      setSettings(parsedSettings);
+      // 应用保存的主题
+      applyTheme(parsedSettings.theme);
     }
   }, []);
 
@@ -64,10 +67,38 @@ const SettingsPage = () => {
 
   // Handle theme change
   const handleThemeChange = (e) => {
+    const newTheme = e.target.value;
     setSettings(prev => ({
       ...prev,
-      theme: e.target.value
+      theme: newTheme
     }));
+
+    // 立即应用主题
+    applyTheme(newTheme);
+  };
+
+  // 应用主题到文档
+  const applyTheme = (theme) => {
+    const root = document.documentElement;
+    root.classList.remove('light', 'dark');
+
+    if (theme === 'dark') {
+      root.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
+    } else if (theme === 'light') {
+      root.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
+    } else {
+      // 自动主题（跟随系统）
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (prefersDark) {
+        root.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+      } else {
+        root.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+      }
+    }
   };
 
   // Export data function (JSON format)

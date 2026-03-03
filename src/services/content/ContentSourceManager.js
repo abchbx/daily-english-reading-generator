@@ -3,11 +3,12 @@
 
 import { ContentSource, GenerationConfig, GenerationResponse } from './types';
 import { aiContentGenerator } from './AIContentGenerator';
+import { rongChangContentGenerator } from './RongChangContentGenerator';
 
 class ContentSourceManager {
   constructor() {
     this.sources = new Map();
-    this.defaultSourceId = 'ai-generator';
+    this.defaultSourceId = 'rong-chang'; // 更改为 Rong Chang 作为默认来源
     this.fallbackSourceId = 'fallback';
 
     // 初始化默认内容来源
@@ -36,8 +37,18 @@ class ContentSourceManager {
       isEnabled: true
     });
 
+    // Rong Chang 内容来源
+    const rongChangSource = new ContentSource({
+      id: 'rong-chang',
+      name: 'Rong Chang 内容',
+      type: 'web-scraping',
+      description: '从 rong-chang.com 网站抓取每日英语学习内容',
+      isEnabled: true
+    });
+
     this.registerSource(aiSource);
     this.registerSource(fallbackSource);
+    this.registerSource(rongChangSource);
   }
 
   /**
@@ -177,6 +188,10 @@ class ContentSourceManager {
           result = await this.generateFromLocal(source, config);
           break;
 
+        case 'web-scraping':
+          result = await this.generateFromWebScraping(config);
+          break;
+
         default:
           console.warn(`不支持的内容来源类型: ${source.type}`);
           result = await this.generateFromSource(this.fallbackSourceId, config);
@@ -229,6 +244,14 @@ class ContentSourceManager {
       console.error('API 内容生成失败:', error);
       throw error;
     }
+  }
+
+  /**
+   * 从网络抓取来源生成内容
+   */
+  async generateFromWebScraping(config = null) {
+    console.log('使用网络抓取生成内容');
+    return rongChangContentGenerator.generate(config);
   }
 
   /**

@@ -6,8 +6,21 @@ const ThemeToggle = () => {
   // 读取 localStorage 中的主题偏好
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme');
+    const appSettings = localStorage.getItem('appSettings');
+
     if (savedTheme) {
       setIsDark(savedTheme === 'dark');
+    } else if (appSettings) {
+      const parsedSettings = JSON.parse(appSettings);
+      if (parsedSettings.theme === 'dark') {
+        setIsDark(true);
+      } else if (parsedSettings.theme === 'light') {
+        setIsDark(false);
+      } else {
+        // 自动主题（跟随系统）
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        setIsDark(prefersDark);
+      }
     } else {
       // 默认根据系统主题
       const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -23,6 +36,17 @@ const ThemeToggle = () => {
     } else {
       document.documentElement.classList.remove('dark');
       localStorage.setItem('theme', 'light');
+    }
+
+    // 同时更新 appSettings 中的主题设置
+    const appSettings = localStorage.getItem('appSettings');
+    if (appSettings) {
+      const parsedSettings = JSON.parse(appSettings);
+      const newTheme = isDark ? 'dark' : 'light';
+      if (parsedSettings.theme !== newTheme && parsedSettings.theme !== 'auto') {
+        parsedSettings.theme = newTheme;
+        localStorage.setItem('appSettings', JSON.stringify(parsedSettings));
+      }
     }
   }, [isDark]);
 

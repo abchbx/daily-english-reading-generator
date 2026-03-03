@@ -3,7 +3,7 @@ import { useReadingHistory } from '../hooks/useReadingHistory';
 import StreakDisplay from '../components/history/StreakDisplay';
 import ReadingHistoryList from '../components/history/ReadingHistoryList';
 
-export function HistoryPage() {
+function HistoryPage() {
   const { readings, isLoading, error, getReadingDetail } = useReadingHistory();
 
   const handleReadingClick = (readingId) => {
@@ -40,3 +40,5 @@ export function HistoryPage() {
     </div>
   );
 }
+
+export default HistoryPage;

@@ -29,17 +29,28 @@ const feedbackConfig = {
 };
 
 export function DifficultyFeedback({
-  onFeedback,
+  onTooEasy,
+  onJustRight,
+  onTooHard,
   disabled = false,
-  feedbackSubmitted = false,
+  submitted = false,
   size = 'medium'
 }) {
   const [hoveredFeedback, setHoveredFeedback] = useState(null);
 
   const handleFeedbackClick = (feedback) => {
-    if (disabled || feedbackSubmitted) return;
-    if (onFeedback) {
-      onFeedback(feedback);
+    if (disabled || submitted) return;
+
+    switch (feedback) {
+      case DifficultyFeedbackType.TOO_EASY:
+        if (onTooEasy) onTooEasy();
+        break;
+      case DifficultyFeedbackType.JUST_RIGHT:
+        if (onJustRight) onJustRight();
+        break;
+      case DifficultyFeedbackType.TOO_HARD:
+        if (onTooHard) onTooHard();
+        break;
     }
   };
 
@@ -55,7 +66,7 @@ export function DifficultyFeedback({
     large: '2.25rem'
   };
 
-  if (feedbackSubmitted) {
+  if (submitted) {
     return (
       <div
         className="difficulty-feedback-submitted"
